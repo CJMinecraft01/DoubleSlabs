@@ -9,9 +9,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.Level;
 
-import java.util.Objects;
 import java.util.Optional;
-import java.util.function.Predicate;
 
 public class VerticalSlabConversionRecipe extends CustomRecipe {
 
@@ -26,10 +24,27 @@ public class VerticalSlabConversionRecipe extends CustomRecipe {
             return Optional.empty();
         }
 
-        final var stack = craftingInput.getItem(0);
+        ItemStack stack = ItemStack.EMPTY;
+        for (int i = 0; i < craftingInput.size(); i++) {
+            final var item = craftingInput.getItem(i);
+            if (!item.isEmpty()) {
+                if (!stack.isEmpty()) {
+                    return Optional.empty();
+                }
+                stack = item;
+            }
+        }
 
-        return Internal.getSlabHelper().isHorizontalSlab(stack) || VERTICAL_SLAB.test(stack) ?
-                Optional.of(stack) : Optional.empty();
+        if (stack.isEmpty()) {
+            return Optional.empty();
+        }
+
+        if (VERTICAL_SLAB.test(stack)) {
+            final var content = stack.get(DSItems.VERTICAL_SLAB_CONTENT.get());
+            return content != null && !content.isEmpty() ? Optional.of(stack) : Optional.empty();
+        }
+
+        return Internal.getSlabHelper().isHorizontalSlab(stack) ? Optional.of(stack) : Optional.empty();
     }
 
     @Override
@@ -39,13 +54,14 @@ public class VerticalSlabConversionRecipe extends CustomRecipe {
 
     @Override
     public ItemStack assemble(CraftingInput craftingInput, HolderLookup.Provider provider) {
-        final var stack = craftingInput.getItem(0);
-
-        if (VERTICAL_SLAB.test(stack)) {
-            return Objects.requireNonNull(stack.get(DSItems.VERTICAL_SLAB_CONTENT.get())).getItem().copy();
-        } else {
-            return VerticalSlabItem.of(stack);
-        }
+        return getMatch(craftingInput).map(stack -> {
+            if (VERTICAL_SLAB.test(stack)) {
+                final var content = stack.get(DSItems.VERTICAL_SLAB_CONTENT.get());
+                return content != null && !content.isEmpty() ? content.getItem().copy() : ItemStack.EMPTY;
+            } else {
+                return VerticalSlabItem.of(stack);
+            }
+        }).orElse(ItemStack.EMPTY);
     }
 
     @Override
