@@ -64,11 +64,6 @@ public class SlabTileEntity extends TileEntity implements IStateContainer, ITick
         this.readFromNBT(pkt.getNbtCompound());
     }
 
-    @Override
-    public NBTTagCompound getTileData() {
-        return this.writeToNBT(new NBTTagCompound());
-    }
-
     protected void markDirtyFast() {
         if (this.world != null)
             this.world.markChunkDirty(this.pos, this);
