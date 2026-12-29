@@ -56,7 +56,7 @@ public class VerticalSlabItem extends ItemBlock {
                     if (item.getHasSubtypes())
                         item.getSubItems(CreativeTabs.SEARCH, list);
                     else
-                        list.add(item.getDefaultInstance());
+                        list.add(new ItemStack(item));
                     list.forEach(itemStack -> {
                         ItemStack stack = new ItemStack(this);
                         items.add(setStack(stack, itemStack));
