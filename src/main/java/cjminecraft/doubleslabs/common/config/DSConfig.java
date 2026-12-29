@@ -107,6 +107,15 @@ public class DSConfig {
         });
     }
 
+    /**
+     * Same as {@link #isBlockPresent(List, IBlockState)}, but an entry without a variant matches every variant of the slab
+     */
+    private static boolean isSlabPresent(List<String> option, IBlockState state) {
+        if (state.getBlock().getRegistryName() == null)
+            return false;
+        return isBlockPresent(option, state) || option.contains(state.getBlock().getRegistryName().toString());
+    }
+
     public static class Server {
         public List<String> slabBlacklist;
         public List<String> verticalSlabBlacklist;
@@ -115,11 +124,11 @@ public class DSConfig {
         public List<String> verticalSlabCraftingBlacklist;
 
         public boolean isBlacklistedHorizontalSlab(IBlockState state) {
-            return isBlockPresent(slabBlacklist, state);
+            return isSlabPresent(slabBlacklist, state);
         }
 
         public boolean isBlacklistedVerticalSlab(IBlockState state) {
-            return isBlockPresent(verticalSlabBlacklist, state);
+            return isSlabPresent(verticalSlabBlacklist, state);
         }
 
         public boolean isBlacklistedCraftingItem(ItemStack stack) {
@@ -128,11 +137,11 @@ public class DSConfig {
 
         public void sync(boolean read) {
             Property propertySlabBlacklist = config.get(Configuration.CATEGORY_GENERAL, "slabBlacklist", new String[0]);
-            propertySlabBlacklist.setComment("The list of slabs to ignore when creating double slabs\nExample: minecraft:purpur_slab");
+            propertySlabBlacklist.setComment("The list of slabs to ignore when creating double slabs\nExample: minecraft:purpur_slab\nUse \"#variant=\" after the name to only ignore one variant, for example minecraft:stone_slab#variant=brick");
             propertySlabBlacklist.setLanguageKey("doubleslabs.configgui.slabBlacklist");
 
             Property propertyVerticalSlabBlacklist = config.get(Configuration.CATEGORY_GENERAL, "verticalSlabBlacklist", new String[0]);
-            propertyVerticalSlabBlacklist.setComment("The list of slabs to ignore when creating vertical slabs\nExample: minecraft:purpur_slab");
+            propertyVerticalSlabBlacklist.setComment("The list of slabs to ignore when creating vertical slabs\nExample: minecraft:purpur_slab\nUse \"#variant=\" after the name to only ignore one variant, for example minecraft:stone_slab#variant=brick");
             propertyVerticalSlabBlacklist.setLanguageKey("doubleslabs.configgui.verticalSlabBlacklist");
 
             Property propertyReplaceSameSlab = config.get(Configuration.CATEGORY_GENERAL, "replaceSameSlab", true);
